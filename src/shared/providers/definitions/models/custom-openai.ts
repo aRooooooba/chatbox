@@ -45,6 +45,7 @@ export default class CustomOpenAI extends AbstractAISDKModel {
   }
 
   protected getProvider(_options: CallChatCompletionOptions, fetchFunction?: FetchFunction) {
+    const isVllmModel = this.options.model.modelId.startsWith('vllm/')
     return createOpenAICompatible({
       name: this.name,
       apiKey: this.options.apiKey,
@@ -59,6 +60,10 @@ export default class CustomOpenAI extends AbstractAISDKModel {
           ? {
               'APP-Code': 'VAFU9221',
             }
+          : undefined,
+      transformRequestBody:
+        isVllmModel && this.isSupportReasoning()
+          ? (body) => ({ ...body, chat_template_kwargs: { thinking: true } })
           : undefined,
     })
   }
