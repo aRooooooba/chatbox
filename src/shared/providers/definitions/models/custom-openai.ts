@@ -45,7 +45,7 @@ export default class CustomOpenAI extends AbstractAISDKModel {
   }
 
   protected getProvider(_options: CallChatCompletionOptions, fetchFunction?: FetchFunction) {
-    const isVllmModel = this.options.model.modelId.startsWith('vllm/')
+    const isVllmDeepseek = this.options.model.modelId.startsWith('vllm/') && this.options.model.modelId.includes('deepseek')
     return createOpenAICompatible({
       name: this.name,
       apiKey: this.options.apiKey,
@@ -53,16 +53,16 @@ export default class CustomOpenAI extends AbstractAISDKModel {
       fetch: fetchFunction,
       headers: this.options.apiHost.includes('openrouter.ai')
         ? {
-            'HTTP-Referer': 'https://chatboxai.app',
-            'X-Title': 'Chatbox AI',
-          }
+          'HTTP-Referer': 'https://chatboxai.app',
+          'X-Title': 'Chatbox AI',
+        }
         : this.options.apiHost.includes('aihubmix.com')
           ? {
-              'APP-Code': 'VAFU9221',
-            }
+            'APP-Code': 'VAFU9221',
+          }
           : undefined,
       transformRequestBody:
-        isVllmModel && this.isSupportReasoning()
+        isVllmDeepseek && this.isSupportReasoning()
           ? (body) => ({ ...body, chat_template_kwargs: { thinking: true } })
           : undefined,
     })
